@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 
+#include "MBStudioAccess.h"
 using namespace juce;
 
 static String U(const char* s) { return String::fromUTF8(s); }
@@ -103,7 +104,7 @@ PrismaEditor::Knob* PrismaEditor::makeKnob(const char* id, const char* label, bo
     k->l.setText(U(label).toUpperCase(), dontSendNotification); k->l.setJustificationType(linear ? Justification::centredLeft : Justification::centred);
     k->l.setFont(PrismaLookAndFeel::sans(13.0f)); k->l.setColour(Label::textColourId, pal::paper);
     addAndMakeVisible(k->s); addAndMakeVisible(k->l);
-    k->a = std::make_unique<AudioProcessorValueTreeState::SliderAttachment>(proc.apvts, id, k->s);
+    k->a = mbstudio::ui::attach<AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, id, k->s);
     mbstudio::midi::tag(k->s, id);
     k->s.setLookAndFeel(&lnf);
     knobs.push_back(std::move(k)); return knobs.back().get();
@@ -121,7 +122,7 @@ PrismaEditor::PrismaEditor(PrismaProcessor& p) : AudioProcessorEditor(&p), proc(
     auto combo = [this](ComboBox& c, const char* id, const StringArray& items) {
         c.addItemList(items, 1); addAndMakeVisible(c);
         if (id) mbstudio::midi::tag(c, id);
-        if (id) comboAtt.push_back(std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment>(proc.apvts, id, c)); };
+        if (id) comboAtt.push_back(mbstudio::ui::attach<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, id, c)); };
     StringArray models; for (int m = 0; m < prisma::NumModels; ++m) models.add(U(prisma::modelName(m)));
     combo(modeBox, "mode", {"Note MIDI", "Hz fisso"});
     combo(modelBox, "model", models);
@@ -156,9 +157,9 @@ PrismaEditor::PrismaEditor(PrismaProcessor& p) : AudioProcessorEditor(&p), proc(
 
     for (auto* b : {&droneBtn, &sweepBtn, &loopBtn}) addAndMakeVisible(*b);
     mbstudio::midi::tag(droneBtn, "drone"); mbstudio::midi::tag(sweepBtn, "sweepOn"); mbstudio::midi::tag(loopBtn, "sweepLoop");
-    btnAtt.push_back(std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(proc.apvts, "drone", droneBtn));
-    btnAtt.push_back(std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(proc.apvts, "sweepOn", sweepBtn));
-    btnAtt.push_back(std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(proc.apvts, "sweepLoop", loopBtn));
+    btnAtt.push_back(mbstudio::ui::attach<AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, "drone", droneBtn));
+    btnAtt.push_back(mbstudio::ui::attach<AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, "sweepOn", sweepBtn));
+    btnAtt.push_back(mbstudio::ui::attach<AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, "sweepLoop", loopBtn));
 
     strikeBtn.getProperties().set("led", true); strikeBtn.getProperties().set("ledColour", "ffff3b30");
     for (auto* b : {&strikeBtn, &a440Btn, &a432Btn, &copyBtn, &smoothBtn, &sineBtn, &invertBtn}) addAndMakeVisible(*b);
@@ -191,6 +192,10 @@ PrismaEditor::PrismaEditor(PrismaProcessor& p) : AudioProcessorEditor(&p), proc(
     setSize(1120, 810);
     refreshWave(true);
     startTimerHz(30);
+
+    // regole Apple: VoiceOver e Tab su tutti i controlli, menu standard nell'app Standalone del Mac
+    mbstudio::ui::makeAccessible (*this);
+    mbstudio::ui::installStandaloneMenu ("https://github.com/mircobi-lab/prisma-sonoro-vst#readme");
 }
 
 PrismaEditor::~PrismaEditor() {
