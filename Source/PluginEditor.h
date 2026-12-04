@@ -6,8 +6,10 @@
 // Palette mappata sullo stile hardware MBStudio (kit MBStudioUI)
 namespace pal {
     namespace C = mbstudio::ui::colours;
-    const juce::Colour ink = C::chassisBottom, panel = C::chassisTop, line = C::recessEdge, deep = C::recess;
-    const juce::Colour paper = C::print, muted = C::printDim, glow = C::ledAmber;
+    // riferimenti e non copie: i colori del kit si inizializzano a runtime e una copia fatta prima
+    // (l'ordine tra file diversi cambia sul Mac) restava trasparente
+    inline const juce::Colour &ink = C::chassisBottom, &panel = C::chassisTop, &line = C::recessEdge, &deep = C::recess;
+    inline const juce::Colour &paper = C::print, &muted = C::printDim, &glow = C::ledAmber;
 }
 
 class PrismaLookAndFeel : public mbstudio::ui::HardwareLookAndFeel {
