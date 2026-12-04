@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 
 #include "MBStudioAccess.h"
+#include "MBStudioLookAndFeel.h"
 using namespace juce;
 
 static String U(const char* s) { return String::fromUTF8(s); }
@@ -101,7 +102,7 @@ PrismaEditor::Knob* PrismaEditor::makeKnob(const char* id, const char* label, bo
     k->s.setSliderStyle(linear ? Slider::LinearHorizontal : Slider::RotaryHorizontalVerticalDrag);
     k->s.setTextBoxStyle(linear ? Slider::TextBoxRight : Slider::TextBoxBelow, false, linear ? 86 : 70, 18);
     k->s.setColour(Slider::textBoxTextColourId, pal::muted);
-    k->l.setText(U(label).toUpperCase(), dontSendNotification); k->l.setJustificationType(linear ? Justification::centredLeft : Justification::centred);
+    k->l.setText(mbstudio::ui::upper (U(label)), dontSendNotification); k->l.setJustificationType(linear ? Justification::centredLeft : Justification::centred);
     k->l.setFont(PrismaLookAndFeel::sans(13.0f)); k->l.setColour(Label::textColourId, pal::paper);
     addAndMakeVisible(k->s); addAndMakeVisible(k->l);
     k->a = mbstudio::ui::attach<AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, id, k->s);
@@ -262,7 +263,7 @@ void PrismaEditor::paint(Graphics& g) {
     auto section = [&](Rectangle<int> r, const char* t) {
         auto f = r.toFloat();
         ui::paintEngravedLine(g, { f.getX(), f.getY() + 1 }, { f.getRight(), f.getY() + 1 });
-        ui::paintChip(g, { f.getX() + 2, f.getY() + 6, ui::chipWidth(U(t).toUpperCase(), 17.0f), 17.0f }, U(t).toUpperCase()); };
+        ui::paintChip(g, { f.getX() + 2, f.getY() + 6, ui::chipWidth(mbstudio::ui::upper (U(t)), 17.0f), 17.0f }, mbstudio::ui::upper (U(t))); };
     section(secSource, "Sorgente"); section(secTimbre, "Timbro e battimento"); section(secMod, "Respiro, tremolo e rumore");
     section(secSweep, "Sweep logaritmico"); section(secEnv, "Inviluppo e uscita");
     if (progress > 0) { auto pr = secSweep.reduced(12).removeFromBottom(4).toFloat(); ui::paintRecess(g, pr.expanded(1), 1.0f); g.setColour(ui::colours::ledGreen); g.fillRect(pr.withWidth(pr.getWidth() * progress)); }
